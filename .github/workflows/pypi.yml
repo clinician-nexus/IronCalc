@@ -15,11 +15,15 @@ permissions:
 jobs:
   linux:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       matrix:
         target: [x86_64, x86, aarch64, armv7, s390x, ppc64le]
     steps:
       - uses: actions/checkout@v3
+      - uses: ./.github/actions/codeartifact-cargo
       - uses: actions/setup-python@v4
         with:
           python-version: '3.10'
@@ -39,11 +43,15 @@ jobs:
 
   windows:
     runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       matrix:
         target: [x64, x86]
     steps:
       - uses: actions/checkout@v3
+      - uses: ./.github/actions/codeartifact-cargo
       - uses: actions/setup-python@v4
         with:
           python-version: '3.10'
@@ -63,11 +71,15 @@ jobs:
 
   macos:
     runs-on: macos-latest
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       matrix:
         target: [x86_64, aarch64]
     steps:
       - uses: actions/checkout@v3
+      - uses: ./.github/actions/codeartifact-cargo
       - uses: actions/setup-python@v4
         with:
           python-version: '3.10'
@@ -86,8 +98,12 @@ jobs:
 
   sdist:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v3
+      - uses: ./.github/actions/codeartifact-cargo
       - name: Build sdist
         uses: PyO3/maturin-action@v1
         with:

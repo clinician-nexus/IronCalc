@@ -1,0 +1,18 @@
+# Registry lockdown: crates resolve from the CodeArtifact cargo-repo instead of crates.io, which the Route 53 DNS Firewall blocks on the self-hosted runners' VPC. Source replacement means every Cargo.lock keeps its own `registry+https://github.com/rust-lang/crates.io-index` lines and only the fetch changes, so the dependency set does not move with this. This file is at the repository root, so it also covers generate_locale and webapp/app.ironcalc.com/server, which are outside the workspace but inside this directory tree.
+#
+# Consumers of IronCalc as a git dependency (loomrun) are not affected: cargo reads config from the directory it is run in, never from a dependency.
+#
+# No credential lives here. Cargo reads the raw token (no "Bearer " prefix) from CARGO_REGISTRIES_CN_CARGO_TOKEN. CI mints one per job with the .github/actions/codeartifact-cargo action. Locally, mint your own with
+#   aws codeartifact get-authorization-token --domain cn-artifacts --domain-owner 163032254965 --region us-east-1 --query authorizationToken --output text
+# and export it as CARGO_REGISTRIES_CN_CARGO_TOKEN, or write it to ~/.cargo/credentials.toml under [registries.cn_cargo].
+#
+# cargo-repo has no public upstream: it serves the versions frozen on October 23, 2026 plus whatever package intake has copied in since. A new or bumped crate needs a ci_tools "Package request" issue (ecosystem cargo) before it builds here.
+#
+# credential-provider has to be named: without it cargo refuses an authenticated registry outright. Both the sparse+ prefix and the trailing slash are required.
+
+[registries.cn_cargo]
+index = "sparse+https://cn-artifacts-163032254965.d.codeartifact.us-east-1.amazonaws.com/cargo/cargo-repo/"
+credential-provider = "cargo:token"
+
+[source.crates-io]
+replace-with = "cn_cargo"
