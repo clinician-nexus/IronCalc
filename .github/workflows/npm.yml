@@ -112,6 +112,7 @@ jobs:
         run: ${{ matrix.settings.setup }}
         if: ${{ matrix.settings.setup }}
         shell: bash
+      - uses: ./.github/actions/codeartifact-npm
       - name: Install dependencies
         run: yarn install
       - name: Build in docker
@@ -159,6 +160,7 @@ jobs:
           cache: yarn
           cache-dependency-path: "bindings/nodejs"
           architecture: x64
+      - uses: ./.github/actions/codeartifact-npm
       - name: Install dependencies
         run: yarn install
       - name: Download artifacts
@@ -193,6 +195,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: yarn
           cache-dependency-path: "bindings/nodejs"
+      - uses: ./.github/actions/codeartifact-npm
       - name: Install dependencies
         run: yarn install
       - name: Download artifacts
@@ -227,6 +230,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: yarn
           cache-dependency-path: "bindings/nodejs"
+      - uses: ./.github/actions/codeartifact-npm
       - name: Install dependencies
         run: |
           yarn config set supportedArchitectures.libc "musl"
@@ -265,6 +269,7 @@ jobs:
       - name: List packages
         run: ls -R .
         shell: bash
+      - uses: ./.github/actions/codeartifact-npm
       - name: Install dependencies
         run: |
           yarn config set supportedArchitectures.cpu "arm64"
@@ -302,6 +307,7 @@ jobs:
       - name: List packages
         run: ls -R .
         shell: bash
+      - uses: ./.github/actions/codeartifact-npm
       - name: Install dependencies
         run: |
           yarn config set supportedArchitectures.cpu "arm64"
@@ -344,6 +350,7 @@ jobs:
       - name: List packages
         run: ls -R .
         shell: bash
+      - uses: ./.github/actions/codeartifact-npm
       - name: Install dependencies
         run: |
           yarn config set supportedArchitectures.cpu "arm"
@@ -378,6 +385,7 @@ jobs:
           node-version: 20
           cache: yarn
           cache-dependency-path: "bindings/nodejs"
+      - uses: ./.github/actions/codeartifact-npm
       - name: Install dependencies
         run: yarn install
       - name: Download macOS x64 artifact
@@ -420,6 +428,7 @@ jobs:
           node-version: 20
           cache: yarn
           cache-dependency-path: "bindings/nodejs"
+      - uses: ./.github/actions/codeartifact-npm
       - name: Install dependencies
         run: yarn install
       - name: Download all artifacts
