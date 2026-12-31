@@ -1,0 +1,22 @@
+name: CodeArtifact token for cargo
+description: >-
+  Assume the codeartifact-reader role and export CARGO_REGISTRIES_CN_CARGO_TOKEN so cargo can
+  resolve crates through the CodeArtifact cargo-repo named in .cargo/config.toml. The calling job
+  must grant `id-token: write`, and must have checked the repository out first.
+
+runs:
+  using: composite
+  steps:
+    # codeartifact-reader can only mint a token and read the approved repositories, and it trusts this repository's pull_request and main jobs only.
+    - name: Assume the CodeArtifact reader role
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+      with:
+        role-to-assume: arn:aws:iam::163032254965:role/codeartifact-reader
+        aws-region: us-east-1
+    # The token goes into the job environment, which maturin-action also forwards into its manylinux container (it passes every CARGO_* variable). Other docker steps need it passed explicitly.
+    - name: Get a CodeArtifact token for cargo
+      shell: bash
+      run: |
+        token="$(aws codeartifact get-authorization-token --domain cn-artifacts --domain-owner 163032254965 --region us-east-1 --duration-seconds 3600 --query authorizationToken --output text)"
+        echo "::add-mask::${token}"
+        echo "CARGO_REGISTRIES_CN_CARGO_TOKEN=${token}" >> "$GITHUB_ENV"
