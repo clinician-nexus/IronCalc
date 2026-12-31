@@ -1,0 +1,24 @@
+name: CodeArtifact credentials for yarn
+description: >-
+  Assume the codeartifact-reader role and configure yarn 1 to download packages from the
+  CodeArtifact npm-repo that bindings/nodejs/yarn.lock points at. The calling job must grant
+  `id-token: write`, and must run this before `yarn install`.
+
+runs:
+  using: composite
+  steps:
+    # codeartifact-reader can only mint a token and read the approved repositories, and it trusts this repository's pull_request and main jobs only.
+    - name: Assume the CodeArtifact reader role
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+      with:
+        role-to-assume: arn:aws:iam::163032254965:role/codeartifact-reader
+        aws-region: us-east-1
+    # yarn 1 downloads the host written in each `resolved` line of yarn.lock, but it only sends credentials to a registry it knows about, so the same endpoint is set as yarn's registry, and always-auth makes it send them on tarball requests too. Without either one the install fails with 401. yarn reads the token and always-auth from ~/.npmrc and the registry from ~/.yarnrc. The registry is deliberately not written to ~/.npmrc: the publish job runs `npm publish` in the same job, and a registry there would publish to CodeArtifact instead of npmjs.
+    - name: Configure yarn for CodeArtifact
+      shell: bash
+      run: |
+        token="$(aws codeartifact get-authorization-token --domain cn-artifacts --domain-owner 163032254965 --region us-east-1 --duration-seconds 3600 --query authorizationToken --output text)"
+        echo "::add-mask::${token}"
+        endpoint="//cn-artifacts-163032254965.d.codeartifact.us-east-1.amazonaws.com/npm/npm-repo/"
+        printf '%s:_authToken=%s\nalways-auth=true\n' "${endpoint}" "${token}" >> "${NPM_CONFIG_USERCONFIG:-$HOME/.npmrc}"
+        yarn config set registry "https:${endpoint}"
